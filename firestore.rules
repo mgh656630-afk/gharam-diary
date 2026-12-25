@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      // ضع هنا الـ User UID الخاص بحسابك
+      return request.auth != null && request.auth.uid == "PUT_YOUR_UID_HERE";
+    }
+    match /{col}/{id} {
+      allow read: if col in ['entries', 'images', 'buttons', 'settings'];
+      allow write: if col in ['entries', 'images', 'buttons', 'settings'] && isAdmin();
+    }
+  }
+}

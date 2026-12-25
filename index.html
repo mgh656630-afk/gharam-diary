@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>إلى غرام ♥</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="demoBar" class="demo" hidden>وضع التجربة: البيانات محفوظة على هذا الجهاز فقط (كلمة المرور: demo)</div>
+
+  <header class="hero">
+    <div class="heart">♥</div>
+    <h1 id="siteTitle"></h1>
+    <p id="welcome"></p>
+    <div class="counter" aria-label="المدة">
+      <div><b id="cD">0</b><span>يوم</span></div>
+      <div><b id="cH">0</b><span>ساعة</span></div>
+      <div><b id="cM">0</b><span>دقيقة</span></div>
+      <div><b id="cS">0</b><span>ثانية</span></div>
+    </div>
+    <div id="buttons" class="custom-buttons"></div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="diary" class="active">يوميات</button>
+    <button data-tab="letter">رسائل</button>
+    <button data-tab="milestone">محطاتنا</button>
+    <button data-tab="photos">صورنا</button>
+    <button data-tab="fav">المفضلة</button>
+  </nav>
+
+  <main>
+    <section id="filters" class="filters">
+      <input type="search" id="search" placeholder="ابحثي في ذكرياتنا…">
+      <div id="chips" class="chips"></div>
+      <label class="date-filter">التاريخ <input type="date" id="dateFilter"><button type="button" id="clearDate">كل الأيام</button></label>
+    </section>
+    <p id="status" class="status">جارٍ التحميل…</p>
+    <section id="list"></section>
+  </main>
+
+  <footer>
+    <p id="signature"></p>
+    <button id="secret" aria-label="قلب">♥</button>
+  </footer>
+
+  <!-- لوحة الأدمن -->
+  <dialog id="adminDlg" class="sheet">
+    <div class="sheet-head"><h2>لوحة التحكم</h2><button class="x" data-close>✕</button></div>
+
+    <form id="loginForm">
+      <label>كلمة المرور <input type="password" id="password" autocomplete="current-password" required></label>
+      <button class="primary">دخول</button>
+      <p id="loginError" class="error"></p>
+    </form>
+
+    <div id="panel" hidden>
+      <div class="ptabs">
+        <button data-p="entries" class="active">المحتوى</button>
+        <button data-p="btns">الأزرار</button>
+        <button data-p="look">المظهر</button>
+        <button data-p="share">الرابط</button>
+      </div>
+
+      <div data-pane="entries">
+        <form id="entryForm">
+          <h3 id="entryFormTitle">إضافة جديدة</h3>
+          <label>النوع
+            <select name="type">
+              <option value="diary">يومية</option>
+              <option value="letter">رسالة / خاطرة</option>
+              <option value="milestone">محطة زمنية</option>
+              <option value="photos">صور فقط</option>
+            </select>
+          </label>
+          <div class="row">
+            <label>التاريخ <input type="date" name="date" required></label>
+            <label>الساعة <input type="time" name="time" required></label>
+          </div>
+          <label>التصنيف (لليوميات) <select name="category"></select></label>
+          <label>العنوان (اختياري) <input name="title" maxlength="120"></label>
+          <label>النص <textarea name="text" rows="5" maxlength="20000"></textarea></label>
+          <label class="check"><input type="checkbox" name="favorite"> من المفضلة</label>
+          <fieldset>
+            <legend>الصور (حتى 4)</legend>
+            <label>رفع من الجهاز <input type="file" id="files" accept="image/*" multiple></label>
+            <label>أو رابط صورة <span class="row"><input type="url" dir="ltr" id="imgUrl" placeholder="https://"><button type="button" id="addUrl">إضافة</button></span></label>
+            <div id="imgList"></div>
+          </fieldset>
+          <button class="primary" id="saveEntry">حفظ</button>
+          <button type="button" id="cancelEdit" hidden>إلغاء التعديل</button>
+        </form>
+        <h3>كل المحتوى</h3>
+        <div id="adminEntries"></div>
+      </div>
+
+      <div data-pane="btns" hidden>
+        <form id="btnForm">
+          <h3>زر مخصص</h3>
+          <label>نص الزر <input name="label" required maxlength="40"></label>
+          <label>لون الزر <input type="color" name="color" value="#6e2334"></label>
+          <label>ماذا يفعل؟
+            <select name="kind">
+              <option value="link">يفتح رابطاً (أغنية، فيديو…)</option>
+              <option value="popup">يفتح نافذة برسالة مخفية</option>
+            </select>
+          </label>
+          <label data-kind="link">الرابط <input type="url" dir="ltr" name="url" placeholder="https://"></label>
+          <label data-kind="popup" hidden>نص الرسالة <textarea name="content" rows="5" maxlength="10000"></textarea></label>
+          <button class="primary">حفظ الزر</button>
+          <button type="button" id="cancelBtn">تفريغ</button>
+        </form>
+        <div id="adminButtons"></div>
+      </div>
+
+      <div data-pane="look" hidden>
+        <form id="lookForm">
+          <label>العنوان الرئيسي <input name="title" required></label>
+          <label>الرسالة الترحيبية <textarea name="welcome" rows="3"></textarea></label>
+          <label>توقيع التذييل <input name="signature"></label>
+          <label>بداية العدّاد <input type="datetime-local" name="since" required></label>
+          <div class="row">
+            <label>الخلفية <input type="color" name="bg"></label>
+            <label>البطاقات <input type="color" name="card"></label>
+          </div>
+          <div class="row">
+            <label>العنابي <input type="color" name="main"></label>
+            <label>الذهبي <input type="color" name="gold"></label>
+          </div>
+          <div class="row">
+            <label>الوردي <input type="color" name="rose"></label>
+            <label>لون النص <input type="color" name="ink"></label>
+          </div>
+          <label>حجم العناوين <input type="range" name="hSize" min="22" max="48"></label>
+          <label>حجم النصوص <input type="range" name="tSize" min="14" max="24"></label>
+          <button class="primary">حفظ المظهر</button>
+          <button type="button" id="resetLook">الألوان الأصلية</button>
+        </form>
+      </div>
+
+      <div data-pane="share" hidden>
+        <p>هذا رابط غرام. اصنعي منه رمز QR ولا تنشره في أي مكان آخر:</p>
+        <input id="shareLink" readonly dir="ltr">
+        <button type="button" id="copyLink" class="primary">نسخ الرابط</button>
+      </div>
+
+      <button type="button" id="logout">تسجيل الخروج</button>
+    </div>
+  </dialog>
+
+  <dialog id="popup" class="sheet">
+    <div class="sheet-head"><h2 id="popupTitle"></h2><button class="x" data-close>✕</button></div>
+    <p id="popupText" class="text"></p>
+  </dialog>
+
+  <dialog id="viewer"><button class="x" data-close>✕</button><img id="viewerImg" alt=""></dialog>
+
+  <div id="toast" role="status"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
