@@ -6,4 +6,4 @@ export const firebaseConfig = {
 };
 
 // اكتب هون إيميلك الكامل اللي سجلته في Firebase Authentication (اللي أوله mgh65663...)
-export const ADMIN_EMAIL = "mgh65663@gmail.com";
+export const ADMIN_EMAIL = "mgh656630@gmail.com";
