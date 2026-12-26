@@ -1,6 +1,7 @@
 // طبقة البيانات: Firebase إن وُجدت المفاتيح، وإلا تخزين محلي للتجربة.
 import { firebaseConfig, ADMIN_EMAIL } from "./config.js";
 
+const VIEWER_EMAIL = "gharam@diary.love";
 export const demo = !firebaseConfig.apiKey;
 const V = "https://www.gstatic.com/firebasejs/10.14.1/";
 
@@ -21,8 +22,10 @@ async function firebaseStore() {
       await fs.setDoc(ref, data);
     },
     remove: (col, id) => fs.deleteDoc(fs.doc(db, col, id)),
-    onAuth: cb => au.onAuthStateChanged(auth, u => cb(!!u)),
+    onAuth: cb => au.onAuthStateChanged(auth, u =>
+      cb(u ? { email: u.email, isAdmin: (u.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase() } : null)),
     login: pw => au.signInWithEmailAndPassword(auth, ADMIN_EMAIL, pw),
+    loginViewer: pw => au.signInWithEmailAndPassword(auth, VIEWER_EMAIL, pw),
     logout: () => au.signOut(auth)
   };
 }
@@ -36,12 +39,13 @@ function demoStore() {
   const write = (col, obj) => { localStorage.setItem("demo_" + col, JSON.stringify(obj)); emit(col); };
   addEventListener("storage", e => e.key?.startsWith("demo_") && emit(e.key.slice(5)));
   return {
-    watch(col, cb) { (subs[col] ||= []).push(cb); emit(col); },
+    watch(col, cb) { (subs[col] ||= []).push(cb); emit(col); return () => {}; },
     async save(col, id, data) { const o = read(col); o[id || crypto.randomUUID()] = data; write(col, o); },
     async remove(col, id) { const o = read(col); delete o[id]; write(col, o); },
-    onAuth(cb) { authCb = cb; cb(false); },
-    async login(pw) { if (pw !== "demo") throw new Error("bad"); authCb(true); },
-    async logout() { authCb(false); }
+    onAuth(cb) { authCb = cb; cb(null); },
+    async login(pw) { if (pw !== "demo") throw new Error("bad"); authCb({ email: "admin", isAdmin: true }); },
+    async loginViewer(pw) { if (pw !== "demo") throw new Error("bad"); authCb({ email: "viewer", isAdmin: false }); },
+    async logout() { authCb(null); }
   };
 }
 
