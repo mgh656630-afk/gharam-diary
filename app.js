@@ -12,7 +12,8 @@ const DEFAULTS = {
 };
 
 let store, settings = { ...DEFAULTS }, entries = [], buttons = [], images = {};
-let tab = "diary", cat = "", isAdmin = false, editing = null, editingBtn = null, draft = [], unsubImages;
+let tab = "diary", cat = "", isAdmin = false, editing = null, editingBtn = null, draft = [], unsubs = [];
+
 
 // كل النصوص تُضاف عبر textContent لمنع حقن HTML
 function el(tag, props = {}, ...kids) {
@@ -267,7 +268,21 @@ function bind() {
     timer = setTimeout(() => taps = 0, 1500);
     if (++taps >= 5) { taps = 0; openAdmin(); }
   };
-
+  $("#gateForm").onsubmit = async e => {
+    e.preventDefault();
+    $("#gateError").textContent = "";
+    const btn = e.target.querySelector("button");
+    btn.disabled = true;
+    try {
+      await store.loginViewer($("#gatePassword").value);
+      $("#gatePassword").value = "";
+    } catch (x) {
+      console.error(x);
+      $("#gateError").textContent = "الرمز غير صحيح ♥";
+    }
+    btn.disabled = false;
+  };
+  
   $("#loginForm").onsubmit = async e => {
     e.preventDefault();
     $("#loginError").textContent = "";
@@ -329,6 +344,27 @@ function bind() {
 }
 
 /* ---------- التشغيل ---------- */
+function startWatching() {
+  stopWatching();
+  const offline = x => { console.error(x); $("#status").textContent = "تعذّر تحميل الذكريات الآن"; };
+  unsubs = [
+    store.watch("settings", d => {
+      settings = { ...DEFAULTS, ...d.find(x => x.id === "main") };
+      applySettings();
+    }, offline),
+    store.watch("images", d => { images = Object.fromEntries(d.map(i => [i.id, i])); render(); }, offline),
+    store.watch("entries", d => { entries = d; render(); renderAdmin(); }, offline),
+    store.watch("buttons", d => {
+      buttons = d.sort((a, b) => a.order - b.order);
+      renderButtons(); renderAdmin();
+    }, offline)
+  ];
+}
+function stopWatching() {
+  unsubs.forEach(fn => typeof fn === "function" && fn());
+  unsubs = [];
+}
+
 async function start() {
   $("#demoBar").hidden = !demo;
   applySettings();
@@ -338,22 +374,20 @@ async function start() {
   bind();
   resetEntry();
   showKind();
-  const offline = x => { console.error(x); $("#status").textContent = "تعذّر تحميل الذكريات الآن"; };
-  store.watch("settings", d => {
-    settings = { ...DEFAULTS, ...d.find(x => x.id === "main") };
-    applySettings();
-  }, offline);
-  store.watch("images", d => { images = Object.fromEntries(d.map(i => [i.id, i])); render(); }, offline);
-  store.watch("entries", d => { entries = d; render(); renderAdmin(); }, offline);
-  store.watch("buttons", d => {
-    buttons = d.sort((a, b) => a.order - b.order);
-    renderButtons(); renderAdmin();
-  }, offline);
-  store.onAuth(ok => {
-    isAdmin = ok;
-    $("#loginForm").hidden = ok;
-    $("#panel").hidden = !ok;
-    if (ok) renderAdmin();
+  store.onAuth(user => {
+    const loggedIn = !!user;
+    isAdmin = !!user?.isAdmin;
+    $("#gate").hidden = loggedIn;
+    $("#loginForm").hidden = isAdmin;
+    $("#panel").hidden = !isAdmin;
+    if (loggedIn) {
+      startWatching();
+      if (isAdmin) renderAdmin();
+    } else {
+      stopWatching();
+      entries = []; buttons = []; images = {};
+      render(); renderButtons();
+    }
   });
   if (new URLSearchParams(location.search).get("admin") === "true") openAdmin();
 }
