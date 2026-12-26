@@ -75,3 +75,11 @@ fieldset{border:1px solid var(--rose);border-radius:12px;min-width:0}
 #viewerImg{max-width:100%;max-height:78vh}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--main);color:#fff;padding:8px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:.3s;width:max-content;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
+/* شاشة قفل الموقع */
+#gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:linear-gradient(var(--rose),var(--bg))}
+.gate-card{width:min(360px,100%);background:var(--card);border:1px solid var(--gold);border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 12px 30px #6e233420}
+.gate-card .heart{display:block;font-size:36px;color:var(--main);margin-bottom:6px;height:auto}
+.gate-card h2{margin:0 0 6px}
+.gate-card p{margin:0 0 18px;font-size:15px;opacity:.85}
+.gate-card input{text-align:center;margin-bottom:12px}
+.gate-card button{width:100%}
